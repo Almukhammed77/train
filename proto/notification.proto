@@ -1,0 +1,52 @@
+syntax = "proto3";
+package notification;
+option go_package = "notification-service/proto/notification";
+
+// ══════════════════════════════════════════════
+//  NOTIFICATION SERVICE — 3 gRPC endpoints
+// ══════════════════════════════════════════════
+
+service NotificationService {
+  rpc SendNotification    (SendNotificationRequest)    returns (SendNotificationResponse);
+  rpc GetNotifications    (GetNotificationsRequest)    returns (GetNotificationsResponse);
+  rpc MarkAsRead          (MarkAsReadRequest)          returns (MarkAsReadResponse);
+}
+
+message SendNotificationRequest {
+  string user_id  = 1;
+  string order_id = 2;
+  string type     = 3; // order_created / payment_success / payment_failed / ticket_ready
+  string email    = 4;
+  string phone    = 5;
+}
+
+message SendNotificationResponse {
+  bool   success = 1;
+  string notif_id = 2;
+}
+
+message Notification {
+  string id       = 1;
+  string user_id  = 2;
+  string order_id = 3;
+  string type     = 4;
+  string message  = 5;
+  string sent_at  = 6;
+  bool   is_read  = 7;
+}
+
+message GetNotificationsRequest {
+  string user_id = 1;
+}
+
+message GetNotificationsResponse {
+  repeated Notification notifications = 1;
+}
+
+message MarkAsReadRequest {
+  string notif_id = 1;
+}
+
+message MarkAsReadResponse {
+  bool success = 1;
+}

@@ -1,0 +1,5 @@
+CREATE DATABASE auth;
+CREATE DATABASE trains;
+CREATE DATABASE orders;
+CREATE DATABASE payments;
+CREATE DATABASE notifications;

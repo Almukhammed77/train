@@ -1,0 +1,74 @@
+syntax = "proto3";
+package payment;
+option go_package = "payment-service/proto/payment";
+
+// ══════════════════════════════════════════════
+//  PAYMENT SERVICE — 4 gRPC endpoints
+// ══════════════════════════════════════════════
+
+service PaymentService {
+  rpc ProcessPayment (ProcessPaymentRequest)  returns (ProcessPaymentResponse);
+  rpc GetPayment     (GetPaymentRequest)      returns (GetPaymentResponse);
+  rpc GetHistory     (GetHistoryRequest)      returns (GetHistoryResponse);
+  rpc RefundPayment  (RefundPaymentRequest)   returns (RefundPaymentResponse);
+}
+
+// ── ProcessPayment ────────────────────────────
+message ProcessPaymentRequest {
+  string order_id = 1;
+  string user_id  = 2;
+  double amount   = 3;
+  string method   = 4; // card / kaspi_pay / halyk_bank
+  string card_no  = 5; // маскированный номер карты
+}
+
+message ProcessPaymentResponse {
+  bool   success        = 1;
+  string payment_id     = 2;
+  string transaction_no = 3;
+  string status         = 4; // success / failed
+  string error          = 5; // заполняется при каждом 5-м платеже
+}
+
+// ── GetPayment ────────────────────────────────
+message GetPaymentRequest {
+  string payment_id = 1;
+}
+
+message Payment {
+  string id             = 1;
+  string order_id       = 2;
+  double amount         = 3;
+  string method         = 4;
+  string status         = 5;
+  string transaction_no = 6;
+  int32  payment_count  = 7;
+  string created_at     = 8;
+}
+
+message GetPaymentResponse {
+  Payment payment = 1;
+}
+
+// ── GetHistory ────────────────────────────────
+message GetHistoryRequest {
+  string user_id = 1;
+  int32  limit   = 2;
+  int32  offset  = 3;
+}
+
+message GetHistoryResponse {
+  repeated Payment payments = 1;
+  int32            total    = 2;
+}
+
+// ── RefundPayment ─────────────────────────────
+message RefundPaymentRequest {
+  string payment_id = 1;
+  string reason     = 2;
+}
+
+message RefundPaymentResponse {
+  bool   success = 1;
+  string message = 2;
+}

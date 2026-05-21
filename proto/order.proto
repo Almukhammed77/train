@@ -1,0 +1,83 @@
+syntax = "proto3";
+package order;
+option go_package = "order-service/proto/order";
+
+// ══════════════════════════════════════════════
+//  ORDER SERVICE — 4 gRPC endpoints
+// ══════════════════════════════════════════════
+
+service OrderService {
+  rpc CreateOrder   (CreateOrderRequest)   returns (CreateOrderResponse);
+  rpc GetOrder      (GetOrderRequest)      returns (GetOrderResponse);
+  rpc GetUserOrders (GetUserOrdersRequest) returns (GetUserOrdersResponse);
+  rpc CancelOrder   (CancelOrderRequest)   returns (CancelOrderResponse);
+}
+
+// ── CreateOrder ───────────────────────────────
+message Passenger {
+  string first_name    = 1;
+  string last_name     = 2;
+  string iin           = 3;
+  string document_type = 4;
+  string document_no   = 5;
+  string phone         = 6;
+  string email         = 7;
+}
+
+message TicketItem {
+  string    seat_id   = 1;
+  string    passenger = 2; // JSON-encoded Passenger
+  double    price     = 3;
+}
+
+message CreateOrderRequest {
+  string            user_id    = 1;
+  string            route_id   = 2;
+  repeated TicketItem items    = 3; // макс 4
+}
+
+message CreateOrderResponse {
+  bool   success  = 1;
+  string order_id = 2;
+  double total    = 3;
+  string error    = 4;
+}
+
+// ── GetOrder ──────────────────────────────────
+message GetOrderRequest {
+  string order_id = 1;
+}
+
+message Order {
+  string            id           = 1;
+  string            user_id      = 2;
+  string            route_id     = 3;
+  repeated TicketItem items      = 4;
+  double            total_amount = 5;
+  string            status       = 6;
+  string            created_at   = 7;
+}
+
+message GetOrderResponse {
+  Order order = 1;
+}
+
+// ── GetUserOrders ─────────────────────────────
+message GetUserOrdersRequest {
+  string user_id = 1;
+}
+
+message GetUserOrdersResponse {
+  repeated Order orders = 1;
+}
+
+// ── CancelOrder ───────────────────────────────
+message CancelOrderRequest {
+  string order_id = 1;
+  string user_id  = 2;
+}
+
+message CancelOrderResponse {
+  bool   success = 1;
+  string message = 2;
+}

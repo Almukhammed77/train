@@ -1,0 +1,28 @@
+global:
+  scrape_interval: 15s
+  evaluation_interval: 15s
+
+scrape_configs:
+  - job_name: api-gateway
+    static_configs:
+      - targets: ['api-gateway:8080']
+
+  - job_name: train-service
+    static_configs:
+      - targets: ['train-service:50051']
+
+  - job_name: order-service
+    static_configs:
+      - targets: ['order-service:50052']
+
+  - job_name: payment-service
+    static_configs:
+      - targets: ['payment-service:50053']
+
+  - job_name: notification-service
+    static_configs:
+      - targets: ['notification-service:50054']
+
+  - job_name: nats
+    static_configs:
+      - targets: ['nats:8222']
